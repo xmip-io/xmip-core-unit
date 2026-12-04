@@ -39,4 +39,4 @@ implements; Debatch, which the Work Process engine will call.
 ## Verification
 
 The included workflow is manual-only and calls the versioned shared workflow at
-`IlleNilsson/.github@v1`.
+`xmip-io/.github@v1`.

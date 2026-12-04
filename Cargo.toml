@@ -3,7 +3,7 @@ name = "xmip-core-unit"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/IlleNilsson/xmip-core-unit"
+repository = "https://github.com/xmip-io/xmip-core-unit"
 description = "The standard units: Xmip's own module of compiled units at receive, process and send, its manifest written from their declarations."
 
 [dependencies]
