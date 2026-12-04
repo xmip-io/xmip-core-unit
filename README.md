@@ -32,6 +32,33 @@ them; a test holds that every declared unit is opened here and nothing else.
 in the estate reads every package this crate's build compiles for code that
 reaches a network.
 
+**A step on a Location: decompress what a Party sends.** If the files
+dropped at the getting-started node's Receive Location `Drop`
+(`doc/getting-started.md` in the estate) arrive gzipped, the node
+decompresses them at the Receive Location, before a Message exists — a
+step on the node, attached to the Location by its name. Add the step to
+the node in its cluster's `cluster.xmip`:
+
+```toml
+[[nodes.first.preparation_steps]]
+name     = "Unzip"
+module   = "xmip"
+unit     = "Compression"
+settings = { format = "gzip" }
+```
+
+and name it in `Drop`'s binding, beside its `address`:
+
+```toml
+prepare = ["Unzip"]
+```
+
+At receive, Compression decompresses; the same step on a Send Location
+compresses, and in a Work Process it says which with `direction`. Check it
+as every surface does, with `Test-XmipNodeConfiguration -Path
+.local-work/node/config/cluster.xmip`. A step's settings are held to what
+its unit declares, so `format = "rar"` is refused in words.
+
 Not built: running a unit — a node refuses a Port or Location that attaches a
 step until the runtime runs them; CMS and JOSE, which no linked engine
 implements; Debatch, which the Work Process engine will call.
