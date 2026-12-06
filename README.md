@@ -32,12 +32,21 @@ them; a test holds that every declared unit is opened here and nothing else.
 in the estate reads every package this crate's build compiles for code that
 reaches a network.
 
+**No node runs a unit yet.** Steps on Ports, Locations and Work Processes
+are
+[decided, not built](../../../../doc/architecture/estate-map.md#artifact-steps):
+a node refuses to start a Port or Location that attaches a Preparation
+Step, Promotion, Demotion, Transformation or Debatch, in words
+(`xmip-core-configure`'s `step::unrun`). What is built is the
+configuration: a step is written, and held to what its unit declares, on
+every surface.
+
 **A step on a Location: decompress what a Party sends.** If the files
 dropped at the getting-started node's Receive Location `Drop`
-(`doc/getting-started.md` in the estate) arrive gzipped, the node
-decompresses them at the Receive Location, before a Message exists — a
-step on the node, attached to the Location by its name. Add the step to
-the node in its cluster's `cluster.xmip`:
+(`doc/getting-started.md` in the estate) arrived gzipped, a Compression step
+attached to the Location by its name would decompress them there, before a
+Message exists. The step is declared on the node in its cluster's
+`cluster.xmip`:
 
 ```toml
 [[nodes.first.preparation_steps]]
@@ -56,12 +65,13 @@ prepare = ["Unzip"]
 At receive, Compression decompresses; the same step on a Send Location
 compresses, and in a Work Process it says which with `direction`. Check it
 as every surface does, with `Test-XmipNodeConfiguration -Path
-.local-work/node/config/cluster.xmip`. A step's settings are held to what
-its unit declares, so `format = "rar"` is refused in words.
+.local-work/node/config/cluster.xmip`: a step's settings are held to what
+its unit declares, so `format = "rar"` is refused in words, and the node
+refuses the attached step until units run.
 
-Not built: running a unit — a node refuses a Port or Location that attaches a
-step until the runtime runs them; CMS and JOSE, which no linked engine
-implements; Debatch, which the Work Process engine will call.
+Not built either: CMS (Cryptographic Message Syntax) and JOSE (JSON Object
+Signing and Encryption), which no linked engine implements; Debatch, which
+the Work Process engine is to call (open problem 47).
 
 ## Verification
 
