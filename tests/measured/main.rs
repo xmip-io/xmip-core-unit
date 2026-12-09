@@ -15,16 +15,13 @@ use std::time::{Duration, Instant};
 
 use made::{CSV, JSON, XML, kept};
 use node::Stage;
-use xcore::settings::Given;
+use xcore::settings::given;
 
 #[test]
 fn validate_judges_a_small_stream_at_once_in_each_format_it_streams() {
     for (format, shape) in [("json-schema", JSON), ("csv", CSV), ("xml-schema", XML)] {
         let contract = xmip_core_unit::validate::UNIT
-            .open(
-                Stage::Receive,
-                &[("format".to_string(), Given::Text(format.to_string()))],
-            )
+            .open(Stage::Receive, &[given("format", format)])
             .expect("opens");
         let small = kept(shape, 10);
         let rounds: Vec<Duration> = (0..50)

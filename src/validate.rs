@@ -12,7 +12,7 @@
 use contract::{Contract, ContractFactory};
 use node::Stage;
 use node::unit::Unit;
-use xcore::settings::{Applies, Given};
+use xcore::settings::{Applies, given};
 
 use crate::Values;
 
@@ -61,11 +61,11 @@ fn open(_: Stage, values: &Values) -> Result<Box<dyn Contract>, String> {
                 linked.join(", ")
             )
         })?;
-    let given: Vec<(String, Given)> = values.optional_text("contract").map_or_default(|contract| {
-        vec![("reference".to_string(), Given::Text(contract.to_string()))]
-    });
+    let settings = values
+        .optional_text("contract")
+        .map_or_default(|contract| vec![given("reference", contract)]);
     factory
-        .open(Applies::Both, &given)
+        .open(Applies::Both, &settings)
         .map_err(|refused| format!("{NAME}: {refused}"))
 }
 
@@ -84,12 +84,12 @@ mod tests {
         assert!(refused.contains("xml-schema"), "{refused}");
     }
 
-    fn opened(given: &[(&str, &str)]) -> Result<Box<dyn Contract>, String> {
-        let given: Vec<(String, Given)> = given
+    fn opened(pairs: &[(&str, &str)]) -> Result<Box<dyn Contract>, String> {
+        let pairs: Vec<_> = pairs
             .iter()
-            .map(|(name, value)| ((*name).to_string(), Given::Text((*value).to_string())))
+            .map(|(name, value)| given(*name, *value))
             .collect();
-        UNIT.open(Stage::Receive, &given)
+        UNIT.open(Stage::Receive, &pairs)
     }
 
     #[test]

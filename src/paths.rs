@@ -117,25 +117,18 @@ mod tests {
     use context::MessageContext;
     use path::{Content, Rewriting};
     use stream::Stream;
-    use xcore::settings::Given;
+    use xcore::settings::{Given, given};
     use xcore::{ScalarValue, StreamId};
-
-    fn given(settings: &[(&str, &str)]) -> Vec<(String, Given)> {
-        settings
-            .iter()
-            .map(|(name, value)| ((*name).to_string(), Given::Text((*value).to_string())))
-            .collect()
-    }
 
     fn promoted(language: &str, expression: &str, content: &str) -> ScalarValue {
         let unit = PROMOTE_UNIT
             .open(
                 Stage::Receive,
-                &given(&[
-                    ("property", "Value"),
-                    ("language", language),
-                    ("expression", expression),
-                ]),
+                &[
+                    given("property", "Value"),
+                    given("language", language),
+                    given("expression", expression),
+                ],
             )
             .expect("opens");
         let stream = Stream::new(StreamId::new(1), content.as_bytes().to_vec(), None);
@@ -188,11 +181,11 @@ mod tests {
 
     #[test]
     fn a_step_binds_its_prefixes_through_its_namespaces_and_refuses_one_it_does_not_bind() {
-        let mut settings = given(&[
-            ("property", "Value"),
-            ("language", "xpath"),
-            ("expression", "/o:Order/o:Id"),
-        ]);
+        let mut settings = vec![
+            given("property", "Value"),
+            given("language", "xpath"),
+            given("expression", "/o:Order/o:Id"),
+        ];
         let unbound = PROMOTE_UNIT
             .open(Stage::Receive, &settings)
             .expect_err("refused");
@@ -202,10 +195,7 @@ mod tests {
         );
         settings.push((
             "namespaces".to_string(),
-            Given::Table(vec![(
-                "o".to_string(),
-                Given::Text("urn:example:order".into()),
-            )]),
+            Given::Table(vec![given("o", "urn:example:order")]),
         ));
         let unit = PROMOTE_UNIT.open(Stage::Receive, &settings).expect("opens");
         let stream = Stream::new(
@@ -219,7 +209,7 @@ mod tests {
             .expect("promotes");
         assert_eq!(promoted.get("Value"), Some(&text("A-1")));
 
-        settings[1].1 = Given::Text(CONTEXT.into());
+        settings[1] = given("language", CONTEXT);
         let refused = PROMOTE_UNIT
             .open(Stage::Receive, &settings)
             .expect_err("refused");
@@ -234,11 +224,11 @@ mod tests {
         let unit = PROMOTE_UNIT
             .open(
                 Stage::Receive,
-                &given(&[
-                    ("property", "Channel"),
-                    ("language", CONTEXT),
-                    ("expression", "http.x-channel"),
-                ]),
+                &[
+                    given("property", "Channel"),
+                    given("language", CONTEXT),
+                    given("expression", "http.x-channel"),
+                ],
             )
             .expect("opens");
         let stream = Stream::new(StreamId::new(1), Vec::new(), None);
@@ -255,11 +245,11 @@ mod tests {
         let unit = DEMOTE_UNIT
             .open(
                 Stage::Send,
-                &given(&[
-                    ("property", "Status"),
-                    ("language", "xpath"),
-                    ("expression", "/Order/Status"),
-                ]),
+                &[
+                    given("property", "Status"),
+                    given("language", "xpath"),
+                    given("expression", "/Order/Status"),
+                ],
             )
             .expect("opens");
         let source = Stream::new(
@@ -284,11 +274,11 @@ mod tests {
         let refused = PROMOTE_UNIT
             .open(
                 Stage::Receive,
-                &given(&[
-                    ("property", "A"),
-                    ("language", "xquery"),
-                    ("expression", "x"),
-                ]),
+                &[
+                    given("property", "A"),
+                    given("language", "xquery"),
+                    given("expression", "x"),
+                ],
             )
             .expect_err("refused");
         assert!(
@@ -298,11 +288,11 @@ mod tests {
         let refused = DEMOTE_UNIT
             .open(
                 Stage::Receive,
-                &given(&[
-                    ("property", "A"),
-                    ("language", "xpath"),
-                    ("expression", "/a"),
-                ]),
+                &[
+                    given("property", "A"),
+                    given("language", "xpath"),
+                    given("expression", "/a"),
+                ],
             )
             .expect_err("refused");
         assert!(refused.contains("does not run at receive"), "{refused}");

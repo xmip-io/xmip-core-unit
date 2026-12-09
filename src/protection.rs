@@ -31,24 +31,24 @@ fn signature(stage: Stage, values: &Values) -> Result<Box<dyn Prepare>, String> 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use xcore::settings::Given;
+    use xcore::settings::given;
 
     #[test]
     fn a_format_no_engine_here_implements_is_refused_in_words() {
-        let given = |format: &str| {
-            vec![
-                ("format".to_string(), Given::Text(format.to_string())),
-                ("engine".to_string(), Given::Text("any".to_string())),
-                ("key".to_string(), Given::Text("key.pem".to_string())),
+        let formatted = |format: &str| {
+            [
+                given("format", format),
+                given("engine", "any"),
+                given("key", "key.pem"),
             ]
         };
         let refused = ENCRYPTION
-            .open(Stage::Receive, &given("cms"))
+            .open(Stage::Receive, &formatted("cms"))
             .err()
             .expect("refused");
         assert!(refused.contains("no cms engine called 'any'"), "{refused}");
         let refused = SIGNATURE
-            .open(Stage::Send, &given("openpgp"))
+            .open(Stage::Send, &formatted("openpgp"))
             .err()
             .expect("refused");
         assert!(refused.contains("it has rpgp"), "{refused}");

@@ -17,7 +17,7 @@ use std::time::Instant;
 
 use made::{CSV, JSON, XML, kept};
 use node::Stage;
-use xcore::settings::Given;
+use xcore::settings::given;
 
 #[global_allocator]
 static HELD: xcore::held::Counted = xcore::held::Counted;
@@ -26,10 +26,7 @@ static HELD: xcore::held::Counted = xcore::held::Counted;
 fn validate_holds_large_streams_in_bounded_memory_in_each_format_it_streams() {
     for (format, shape) in [("json-schema", JSON), ("csv", CSV), ("xml-schema", XML)] {
         let contract = xmip_core_unit::validate::UNIT
-            .open(
-                Stage::Receive,
-                &[("format".to_string(), Given::Text(format.to_string()))],
-            )
+            .open(Stage::Receive, &[given("format", format)])
             .expect("opens");
         let large = kept(shape, 1_200_000);
         let started = Instant::now();
