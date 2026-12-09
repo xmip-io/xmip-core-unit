@@ -49,7 +49,7 @@ pub fn declarations() -> Vec<&'static node::unit::Declaration> {
 }
 
 /// The units declared and not built, which this module opens none of:
-/// Debatch, which an Xmip Work Process's engine will call (open problem
+/// Debatch, which a Xmip Work Process's engine will call (open problem
 /// 47).
 pub const UNBUILT: [&node::unit::Declaration; 1] = [process::declaration::DEBATCH];
 
