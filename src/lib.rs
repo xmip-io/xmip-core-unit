@@ -29,9 +29,6 @@ pub mod validate;
 /// What a step gave a unit, read through its declaration.
 pub type Values = xcore::settings::Read;
 
-/// The module's name, as a step entry's `module` names it.
-pub const MODULE: &str = "xmip";
-
 /// Every unit this module opens, by its declaration, in the order a person
 /// reads them.
 #[must_use]

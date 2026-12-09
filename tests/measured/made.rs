@@ -3,6 +3,10 @@
 //! the bounded-memory test (`tests/bounded.rs`) validates large and the
 //! module's timing program small. Shared, not copied.
 
+// The two test programs' own helpers: a record that cannot be made fails
+// the test that asked for it.
+#![cfg(test)]
+
 use std::io::{self, Read, Write};
 use std::sync::Arc;
 
@@ -12,7 +16,7 @@ use xcore::StreamId;
 /// How a Stream of records is written: what opens it, each record by its
 /// number, what stands between two, and what closes it.
 #[derive(Clone, Copy, Debug)]
-pub struct Shape {
+pub(crate) struct Shape {
     open: &'static str,
     record: fn(&mut Vec<u8>, u64) -> io::Result<()>,
     between: &'static str,
@@ -20,7 +24,7 @@ pub struct Shape {
 }
 
 /// A JSON array of small objects.
-pub const JSON: Shape = Shape {
+pub(crate) const JSON: Shape = Shape {
     open: "[",
     record: json,
     between: ",",
@@ -28,7 +32,7 @@ pub const JSON: Shape = Shape {
 };
 
 /// A CSV of small records under its header, a field quoted for its comma.
-pub const CSV: Shape = Shape {
+pub(crate) const CSV: Shape = Shape {
     open: "id,name,total\n",
     record: csv,
     between: "",
@@ -36,7 +40,7 @@ pub const CSV: Shape = Shape {
 };
 
 /// An XML document of small elements in a namespace its root declares.
-pub const XML: Shape = Shape {
+pub(crate) const XML: Shape = Shape {
     open: "<orders xmlns='urn:example:order'>",
     record: xml,
     between: "",
@@ -111,7 +115,7 @@ impl Read for Reading {
 }
 
 /// `count` records of `shape`, kept as a Stream made as it is read.
-pub fn kept(shape: Shape, count: u64) -> Stream {
+pub(crate) fn kept(shape: Shape, count: u64) -> Stream {
     let made = Made { shape, count };
     let mut reader = made
         .reader()
