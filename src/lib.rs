@@ -29,20 +29,21 @@ pub mod validate;
 /// What a step gave a unit, read through its declaration.
 pub type Values = xcore::settings::Read;
 
-/// The module's name, as a step entry's `module` names it.
-pub const MODULE: &str = "xmip";
-
 /// Every unit this module opens, by its declaration, in the order a person
 /// reads them.
 #[must_use]
 pub fn declarations() -> Vec<&'static node::unit::Declaration> {
-    let mut every: Vec<&'static node::unit::Declaration> =
-        prepare::UNITS.iter().map(|unit| unit.declaration).collect();
-    every.push(protection::ENCRYPTION.declaration);
-    every.push(protection::SIGNATURE.declaration);
-    every.push(validate::UNIT.declaration);
-    every.push(paths::PROMOTE_UNIT.declaration);
-    every.push(paths::DEMOTE_UNIT.declaration);
+    let own = [
+        protection::ENCRYPTION.declaration,
+        protection::SIGNATURE.declaration,
+        validate::UNIT.declaration,
+        paths::PROMOTE_UNIT.declaration,
+        paths::DEMOTE_UNIT.declaration,
+    ];
+    let mut every =
+        Vec::with_capacity(prepare::UNITS.len() + own.len() + transform::UNITS.len() + 1);
+    every.extend(prepare::UNITS.iter().map(|unit| unit.declaration));
+    every.extend(own);
     every.extend(transform::UNITS.iter().map(|unit| unit.declaration));
     every.push(stylesheet::UNIT.declaration);
     every

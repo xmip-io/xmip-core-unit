@@ -3,7 +3,11 @@
 //! the bounded-memory test (`tests/bounded.rs`) validates large and the
 //! module's timing program small. Shared, not copied.
 
-use std::io::{self, Read};
+// The two test programs' own helpers: a record that cannot be made fails
+// the test that asked for it.
+#![cfg(test)]
+
+use std::io::{self, Read, Write};
 use std::sync::Arc;
 
 use stream::{Content, Stream};
@@ -11,16 +15,16 @@ use xcore::StreamId;
 
 /// How a Stream of records is written: what opens it, each record by its
 /// number, what stands between two, and what closes it.
-#[derive(Clone, Copy)]
-pub struct Shape {
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Shape {
     open: &'static str,
-    record: fn(u64) -> String,
+    record: fn(&mut Vec<u8>, u64) -> io::Result<()>,
     between: &'static str,
     close: &'static str,
 }
 
 /// A JSON array of small objects.
-pub const JSON: Shape = Shape {
+pub(crate) const JSON: Shape = Shape {
     open: "[",
     record: json,
     between: ",",
@@ -28,7 +32,7 @@ pub const JSON: Shape = Shape {
 };
 
 /// A CSV of small records under its header, a field quoted for its comma.
-pub const CSV: Shape = Shape {
+pub(crate) const CSV: Shape = Shape {
     open: "id,name,total\n",
     record: csv,
     between: "",
@@ -36,23 +40,26 @@ pub const CSV: Shape = Shape {
 };
 
 /// An XML document of small elements in a namespace its root declares.
-pub const XML: Shape = Shape {
+pub(crate) const XML: Shape = Shape {
     open: "<orders xmlns='urn:example:order'>",
     record: xml,
     between: "",
     close: "</orders>",
 };
 
-fn json(at: u64) -> String {
-    format!("{{\"id\":{at},\"name\":\"Jane & Co\",\"total\":12.5}}")
+fn json(out: &mut Vec<u8>, at: u64) -> io::Result<()> {
+    write!(out, "{{\"id\":{at},\"name\":\"Jane & Co\",\"total\":12.5}}")
 }
 
-fn csv(at: u64) -> String {
-    format!("{at},\"Jane, & Co\",12.5\n")
+fn csv(out: &mut Vec<u8>, at: u64) -> io::Result<()> {
+    writeln!(out, "{at},\"Jane, & Co\",12.5")
 }
 
-fn xml(at: u64) -> String {
-    format!("<order id='{at}'><name>Jane &amp; Co</name><total>12.5</total></order>")
+fn xml(out: &mut Vec<u8>, at: u64) -> io::Result<()> {
+    write!(
+        out,
+        "<order id='{at}'><name>Jane &amp; Co</name><total>12.5</total></order>"
+    )
 }
 
 /// `count` records of `shape`, made as they are read.
@@ -61,11 +68,14 @@ struct Made {
     count: u64,
 }
 
+/// One read of [`Made`]: the piece at hand, kept and cleared between
+/// records, and how much of it was read.
 struct Reading {
     shape: Shape,
     count: u64,
     at: u64,
     pending: Vec<u8>,
+    sent: usize,
 }
 
 impl Content for Made {
@@ -75,31 +85,42 @@ impl Content for Made {
             count: self.count,
             at: 0,
             pending: self.shape.open.as_bytes().to_vec(),
+            sent: 0,
         }))
     }
 }
 
 impl Read for Reading {
     fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
-        while self.pending.is_empty() && self.at <= self.count {
-            self.pending = if self.at < self.count {
-                let between = if self.at > 0 { self.shape.between } else { "" };
-                format!("{between}{}", (self.shape.record)(self.at)).into_bytes()
+        while self.sent == self.pending.len() && self.at <= self.count {
+            self.pending.clear();
+            self.sent = 0;
+            if self.at < self.count {
+                if self.at > 0 {
+                    self.pending
+                        .extend_from_slice(self.shape.between.as_bytes());
+                }
+                (self.shape.record)(&mut self.pending, self.at)?;
             } else {
-                self.shape.close.as_bytes().to_vec()
-            };
+                self.pending.extend_from_slice(self.shape.close.as_bytes());
+            }
             self.at += 1;
         }
-        let taken = out.len().min(self.pending.len());
-        out[..taken].copy_from_slice(&self.pending[..taken]);
-        self.pending.drain(..taken);
+        let rest = &self.pending[self.sent..];
+        let taken = out.len().min(rest.len());
+        out[..taken].copy_from_slice(&rest[..taken]);
+        self.sent += taken;
         Ok(taken)
     }
 }
 
 /// `count` records of `shape`, kept as a Stream made as it is read.
-pub fn kept(shape: Shape, count: u64) -> Stream {
+pub(crate) fn kept(shape: Shape, count: u64) -> Stream {
     let made = Made { shape, count };
-    let length = io::copy(&mut made.reader().expect("a reader"), &mut io::sink()).expect("made");
+    let mut reader = made
+        .reader()
+        .expect("records made in memory should be read");
+    let length = io::copy(&mut reader, &mut io::sink()).expect("every record should be made");
+    drop(reader);
     Stream::kept(StreamId::new(1), length, None, Arc::new(made))
 }
