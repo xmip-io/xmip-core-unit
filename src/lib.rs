@@ -37,6 +37,7 @@ pub fn declarations() -> Vec<&'static node::unit::Declaration> {
         protection::ENCRYPTION.declaration,
         protection::SIGNATURE.declaration,
         validate::UNIT.declaration,
+        process::declaration::DEBATCH,
         paths::PROMOTE_UNIT.declaration,
         paths::DEMOTE_UNIT.declaration,
     ];
@@ -49,11 +50,6 @@ pub fn declarations() -> Vec<&'static node::unit::Declaration> {
     every
 }
 
-/// The units declared and not built, which this module opens none of:
-/// Debatch, which a Xmip Work Process's engine will call (open problem
-/// 47).
-pub const UNBUILT: [&node::unit::Declaration; 1] = [process::declaration::DEBATCH];
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -64,17 +60,13 @@ mod tests {
             .into_iter()
             .chain([
                 contract::validate::DECLARATION,
+                process::declaration::DEBATCH,
                 promote::DECLARATION,
                 demote::DECLARATION,
             ])
             .chain(transform::DECLARATIONS)
             .collect();
         let opened = declarations();
-        assert!(
-            UNBUILT
-                .iter()
-                .all(|unbuilt| process::DECLARATIONS.contains(unbuilt))
-        );
         for declaration in &given {
             assert!(
                 opened.contains(declaration),
