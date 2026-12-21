@@ -34,6 +34,27 @@ mod tests {
     use xcore::settings::given;
 
     #[test]
+    fn internal_payload_protection_requires_the_configured_direction_and_keys() {
+        let mut settings = vec![given("format", "openpgp"), given("engine", "rpgp")];
+        let refusal = |settings: &[_]| {
+            ENCRYPTION
+                .open(Stage::Process, settings)
+                .err()
+                .expect("incomplete step")
+        };
+        let missing = refusal(&settings);
+        assert!(missing.contains("'decrypt' or 'encrypt'"), "{missing}");
+
+        settings.push(given("direction", "encrypt"));
+        let outward = refusal(&settings);
+        assert!(outward.contains("recipients"), "{outward}");
+
+        settings[2] = given("direction", "decrypt");
+        let inward = refusal(&settings);
+        assert!(inward.contains("key"), "{inward}");
+    }
+
+    #[test]
     fn a_format_no_engine_here_implements_is_refused_in_words() {
         let formatted = |format: &str| {
             [
