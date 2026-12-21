@@ -20,7 +20,7 @@ use contract::validate::{DECLARATION, VALIDATE as NAME};
 
 /// Every contract technology linked into the standard module, by the word
 /// a step's `format` names it with.
-const FACTORIES: &[&dyn ContractFactory] = &[
+pub const FACTORIES: &[&dyn ContractFactory] = &[
     &asyncapi::AsyncApiFactory,
     &avro::AvroFactory,
     &csv::CsvFactory,

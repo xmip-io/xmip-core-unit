@@ -56,7 +56,7 @@ fn engine() -> &'static PathEngine {
 /// Promote, as the standard module declares it: at receive alone.
 pub const PROMOTE_UNIT: Unit<Promotion> = Unit::new(promote::DECLARATION, open_promotion);
 
-/// Demote, as the standard module declares it: at send alone.
+/// Demote, as the standard module declares it on receive and send.
 pub const DEMOTE_UNIT: Unit<PayloadDemotion> = Unit::new(demote::DECLARATION, open_demotion);
 
 /// The Path a step's `language`, `expression` and `namespaces` give
@@ -241,10 +241,16 @@ mod tests {
     }
 
     #[test]
-    fn a_demotion_writes_the_value_back_into_the_content() {
+    fn a_demotion_writes_the_value_back_on_receive_and_send() {
+        for stage in [Stage::Receive, Stage::Send] {
+            writes_status(stage);
+        }
+    }
+
+    fn writes_status(stage: Stage) {
         let unit = DEMOTE_UNIT
             .open(
-                Stage::Send,
+                stage,
                 &[
                     given("property", "Status"),
                     given("language", "xpath"),
@@ -270,7 +276,7 @@ mod tests {
     }
 
     #[test]
-    fn a_language_no_node_has_and_a_stage_of_the_other_side_are_refused() {
+    fn unknown_languages_and_demotion_in_a_work_process_are_refused() {
         let refused = PROMOTE_UNIT
             .open(
                 Stage::Receive,
@@ -287,7 +293,7 @@ mod tests {
         );
         let refused = DEMOTE_UNIT
             .open(
-                Stage::Receive,
+                Stage::Process,
                 &[
                     given("property", "A"),
                     given("language", "xpath"),
@@ -295,6 +301,6 @@ mod tests {
                 ],
             )
             .expect_err("refused");
-        assert!(refused.contains("does not run at receive"), "{refused}");
+        assert!(refused.contains("does not run at process"), "{refused}");
     }
 }
