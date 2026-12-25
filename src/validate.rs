@@ -70,6 +70,9 @@ fn open(_: Stage, values: &Values) -> Result<Box<dyn Contract>, String> {
 }
 
 #[cfg(test)]
+mod verification;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use stream::Stream;

@@ -1,0 +1,182 @@
+//! Exercise the real linked factories with portable fixtures and the same
+//! capability query used by a host. No network or local directory required.
+
+use contract::export::check_implications;
+use contract::fixture::stream;
+use stream::Stream;
+use xcore::StreamId;
+
+fn check(name: &str, media: &str, good: &str, invalid: &[&str]) {
+    let bad: Vec<_> = invalid.iter().map(|text| stream(text)).collect();
+    judge(name, media, &stream(good), &bad);
+}
+
+fn judge(name: &str, media: &str, good: &Stream, invalid: &[Stream]) {
+    let factory = super::FACTORIES
+        .iter()
+        .find(|f| f.technology() == name)
+        .expect("linked");
+    let contract = factory.load("").expect("bare");
+    let result = contract.validate(good).expect("readable fixture");
+    assert!(
+        result.valid && result.issues.is_empty(),
+        "{name}: {result:?}"
+    );
+    for (index, input) in invalid.iter().enumerate() {
+        let result = contract.validate(input).expect("readable fixture");
+        assert!(!result.valid, "{name} accepted invalid fixture {index}");
+        assert!(
+            result.issues.iter().any(|issue| !issue.message.is_empty()
+                && (issue.path.as_ref().is_some_and(|p| !p.is_empty())
+                    || (name == "protobuf" && issue.message.contains("(byte ")))),
+            "{name} fixture {index}: {result:?}"
+        );
+    }
+    check_implications(contract, name, media);
+}
+
+fn binary(bytes: &[u8]) -> Stream {
+    Stream::new(StreamId::new(1), bytes.to_vec(), None)
+}
+
+#[test]
+fn avro() {
+    let good = avro::container::write(r#""int""#, &[&[2u8]]);
+    let bad = avro::container::write(r#""boolean""#, &[&[3u8]]);
+    let duplicate = avro::container::write(
+        r#"{"type":"record","name":"R","fields":[{"name":"x","type":"int"},
+        {"name":"x","type":"int"}]}"#,
+        &[&[2u8, 2]],
+    );
+    judge(
+        "avro",
+        "application/avro",
+        &binary(&good),
+        &[binary(&bad), binary(&duplicate)],
+    );
+}
+
+#[test]
+fn protobuf() {
+    // Repeated wire tags are legal. A zero field number or a short value is not.
+    judge(
+        "protobuf",
+        "application/protobuf",
+        &binary(&[8, 1, 8, 2]),
+        &[binary(&[0]), binary(&[10, 2, 1])],
+    );
+}
+
+#[test]
+fn csv() {
+    check("csv", "text/csv", "a,b\n1,1", &["a,b\n1", "a,b\n1,\"two"]);
+}
+
+#[test]
+fn asyncapi() {
+    check(
+        "asyncapi",
+        "application/vnd.aai.asyncapi+json",
+        r#"{"asyncapi":"2.6.0","info":{"title":"t","version":"1"},"channels":{}}"#,
+        &[
+            r#"{"asyncapi":"2.6.0","info":{}}"#,
+            r#"{"asyncapi":"2.6.0","info":{"title":"t","version":"1"},"channels":{},"channels":{}}"#,
+        ],
+    );
+}
+
+#[test]
+fn openapi() {
+    check(
+        "openapi",
+        "application/vnd.oai.openapi+json",
+        r#"{"openapi":"3.0.3","info":{"title":"t","version":"1"},"paths":{}}"#,
+        &[
+            r#"{"openapi":"3.0.3","info":{}}"#,
+            r#"{"openapi":"3.0.3","info":{"title":"t","version":"1"},"paths":{},"paths":{}}"#,
+        ],
+    );
+}
+
+#[test]
+fn fhir() {
+    check(
+        "fhir",
+        "application/fhir+json",
+        r#"{"resourceType":"Patient"}"#,
+        &[
+            r#"{"resourceType":null}"#,
+            r#"{"resourceType":"Patient","name":[{"family":"a","f\u0061mily":"b"}]}"#,
+        ],
+    );
+}
+
+#[test]
+fn wsdl() {
+    check(
+        "wsdl",
+        "application/wsdl+xml",
+        r#"<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" targetNamespace="urn:a"/>"#,
+        &["<other/>", "<definitions name='a' name='b'/>"],
+    );
+}
+
+#[test]
+fn schematron() {
+    check(
+        "schematron",
+        "application/xml",
+        "<order/>",
+        &["<order>", "<a x='1' x='2'/>"],
+    );
+}
+
+#[test]
+fn regex() {
+    judge("regex", "text/plain", &stream("a"), &[binary(&[b'a', 255])]);
+}
+
+#[test]
+fn sql() {
+    check(
+        "sql",
+        "application/sql",
+        "SELECT id FROM orders",
+        &["SELECT '", "SELECT (1"],
+    );
+}
+
+#[test]
+fn toml() {
+    check(
+        "toml",
+        "application/toml",
+        "id = 1",
+        &["id = [", "id = 1\nid = 2"],
+    );
+}
+
+#[test]
+fn yaml() {
+    check(
+        "yaml",
+        "application/yaml",
+        "id: 1",
+        &["id: [", "id: 1\nid: 2"],
+    );
+}
+
+#[test]
+fn toon() {
+    check(
+        "toon",
+        "application/toon",
+        "id: 1",
+        &[
+            "rows[2]: 1",
+            "id: 1\nid: 2",
+            "rows[1]{id,id}:\n  1,2",
+            "rows[1]:\n  - id: 1\n    id: 2",
+        ],
+    );
+}

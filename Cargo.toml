@@ -62,6 +62,7 @@ path = "tests/measured/main.rs"
 test = false
 
 [dev-dependencies]
+contract = { workspace = true, features = ["test-support"] }
 # The counting allocator and the one latency spread the estate's tests
 # measure with.
 xcore = { workspace = true, features = ["test-support"] }
