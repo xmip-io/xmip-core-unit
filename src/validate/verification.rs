@@ -50,7 +50,7 @@ fn avro() {
     );
     judge(
         "avro",
-        "application/avro",
+        codec::mime::AVRO,
         &binary(&good),
         &[binary(&bad), binary(&duplicate)],
     );
@@ -61,7 +61,7 @@ fn protobuf() {
     // Repeated wire tags are legal. A zero field number or a short value is not.
     judge(
         "protobuf",
-        "application/protobuf",
+        codec::mime::PROTOBUF,
         &binary(&[8, 1, 8, 2]),
         &[binary(&[0]), binary(&[10, 2, 1])],
     );
@@ -69,14 +69,19 @@ fn protobuf() {
 
 #[test]
 fn csv() {
-    check("csv", "text/csv", "a,b\n1,1", &["a,b\n1", "a,b\n1,\"two"]);
+    check(
+        "csv",
+        codec::mime::CSV,
+        "a,b\n1,1",
+        &["a,b\n1", "a,b\n1,\"two"],
+    );
 }
 
 #[test]
 fn asyncapi() {
     check(
         "asyncapi",
-        "application/vnd.aai.asyncapi+json",
+        codec::mime::ASYNCAPI_JSON,
         r#"{"asyncapi":"2.6.0","info":{"title":"t","version":"1"},"channels":{}}"#,
         &[
             r#"{"asyncapi":"2.6.0","info":{}}"#,
@@ -89,7 +94,7 @@ fn asyncapi() {
 fn openapi() {
     check(
         "openapi",
-        "application/vnd.oai.openapi+json",
+        codec::mime::OPENAPI_JSON,
         r#"{"openapi":"3.0.3","info":{"title":"t","version":"1"},"paths":{}}"#,
         &[
             r#"{"openapi":"3.0.3","info":{}}"#,
@@ -102,7 +107,7 @@ fn openapi() {
 fn fhir() {
     check(
         "fhir",
-        "application/fhir+json",
+        codec::mime::FHIR_JSON,
         r#"{"resourceType":"Patient"}"#,
         &[
             r#"{"resourceType":null}"#,
@@ -115,7 +120,7 @@ fn fhir() {
 fn wsdl() {
     check(
         "wsdl",
-        "application/wsdl+xml",
+        codec::mime::WSDL,
         r#"<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" targetNamespace="urn:a"/>"#,
         &["<other/>", "<definitions name='a' name='b'/>"],
     );
@@ -125,7 +130,7 @@ fn wsdl() {
 fn schematron() {
     check(
         "schematron",
-        "application/xml",
+        codec::mime::XML,
         "<order/>",
         &["<order>", "<a x='1' x='2'/>"],
     );
@@ -133,14 +138,19 @@ fn schematron() {
 
 #[test]
 fn regex() {
-    judge("regex", "text/plain", &stream("a"), &[binary(&[b'a', 255])]);
+    judge(
+        "regex",
+        codec::mime::PLAIN_TEXT,
+        &stream("a"),
+        &[binary(&[b'a', 255])],
+    );
 }
 
 #[test]
 fn sql() {
     check(
         "sql",
-        "application/sql",
+        codec::mime::SQL,
         "SELECT id FROM orders",
         &["SELECT '", "SELECT (1"],
     );
@@ -150,7 +160,7 @@ fn sql() {
 fn toml() {
     check(
         "toml",
-        "application/toml",
+        codec::mime::TOML,
         "id = 1",
         &["id = [", "id = 1\nid = 2"],
     );
@@ -160,7 +170,7 @@ fn toml() {
 fn yaml() {
     check(
         "yaml",
-        "application/yaml",
+        codec::mime::YAML,
         "id: 1",
         &["id: [", "id: 1\nid: 2"],
     );
@@ -170,7 +180,7 @@ fn yaml() {
 fn toon() {
     check(
         "toon",
-        "application/toon",
+        codec::mime::TOON,
         "id: 1",
         &[
             "rows[2]: 1",

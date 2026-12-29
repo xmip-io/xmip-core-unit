@@ -62,7 +62,7 @@ mod tests {
         let message = Message::received(
             MessageId::new(3),
             vec![section],
-            context::MessageContext::new(),
+            context::Context::new(),
             MessageTreatment::BUSINESS,
         );
         let mut out = Vec::new();

@@ -115,7 +115,7 @@ fn open_demotion(_: Stage, values: &Values) -> Result<Box<PayloadDemotion>, Stri
 #[cfg(test)]
 mod tests {
     use super::*;
-    use context::MessageContext;
+    use context::Context;
     use path::{Content, Rewriting};
     use stream::Stream;
     use xcore::settings::{Given, given};
@@ -133,7 +133,7 @@ mod tests {
             )
             .expect("opens");
         let stream = Stream::new(StreamId::new(1), content.as_bytes().to_vec(), None);
-        unit.promote(&Content::of(&stream), MessageContext::new())
+        unit.promote(&Content::of(&stream), Context::new())
             .expect("promotes")
             .get("Value")
             .cloned()
@@ -203,7 +203,7 @@ mod tests {
             None,
         );
         let promoted = unit
-            .promote(&Content::of(&stream), MessageContext::new())
+            .promote(&Content::of(&stream), Context::new())
             .expect("promotes");
         assert_eq!(promoted.get("Value"), Some(&text("A-1")));
 
@@ -230,8 +230,7 @@ mod tests {
             )
             .expect("opens");
         let stream = Stream::new(StreamId::new(1), Vec::new(), None);
-        let context =
-            MessageContext::new().with_value("http.x-channel", ScalarValue::Text("web".into()));
+        let context = Context::new().with_value("http.x-channel", ScalarValue::Text("web".into()));
         let promoted = unit
             .promote(&Content::of(&stream), context)
             .expect("promotes");
@@ -262,8 +261,7 @@ mod tests {
             None,
         );
         let mut rewriting = Rewriting::of(&source, StreamId::new(2));
-        let context =
-            MessageContext::new().with_value("Status", ScalarValue::Text("closed".into()));
+        let context = Context::new().with_value("Status", ScalarValue::Text("closed".into()));
         demote::apply_to_structure(&context, &mut rewriting, std::slice::from_ref(&*unit))
             .expect("writes");
         let written = rewriting.finish().expect("finishes");
