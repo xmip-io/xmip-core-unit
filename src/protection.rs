@@ -20,6 +20,9 @@ pub const ENCRYPTION: Unit<dyn Prepare> = Unit::new(ENCRYPTION_UNIT, encryption)
 /// Signature, as the standard module declares it.
 pub const SIGNATURE: Unit<dyn Prepare> = Unit::new(SIGNATURE_UNIT, signature);
 
+/// Both, as a program hands them to a node.
+pub const UNITS: &[&Unit<dyn Prepare>] = &[&ENCRYPTION, &SIGNATURE];
+
 fn encryption(stage: Stage, values: &Values) -> Result<Box<dyn Prepare>, String> {
     prepare::protection::open_encryption(ENGINES, stage, values)
 }

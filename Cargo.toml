@@ -21,6 +21,8 @@ demote = { workspace = true }
 process = { workspace = true }
 # The OpenPGP engines Encryption and Signature choose among.
 rpgp = { workspace = true }
+# The XSLT engine Stylesheet applies a map by.
+xrust = { workspace = true }
 # The contract technologies Validate holds a Stream to, by its format.
 asyncapi = { workspace = true }
 avro = { workspace = true }
@@ -70,6 +72,8 @@ xcore = { workspace = true, features = ["test-support"] }
 file = { workspace = true, features = ["test-support"] }
 stream = { workspace = true }
 context = { workspace = true }
+# The Message a unit is called for.
+message = { workspace = true }
 
 [lints]
 workspace = true
