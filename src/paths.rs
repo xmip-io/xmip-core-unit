@@ -85,7 +85,8 @@ fn compiled(unit: &str, path: &Path) -> Result<path::CompiledPath, String> {
 }
 
 fn open_promotion(_: Stage, values: &Values) -> Result<Box<Promotion>, String> {
-    let (property, path) = (values.text("property"), configured(values));
+    let property = xcore::Word::given(values.text("property"));
+    let path = configured(values);
     Ok(Box::new(if path.language == CONTEXT {
         path.namespaces
             .unused_by(CONTEXT)
@@ -140,7 +141,7 @@ mod tests {
     }
 
     fn text(value: &str) -> ScalarValue {
-        ScalarValue::Text(value.into())
+        ScalarValue::Text(xcore::Word::given(value))
     }
 
     #[test]
