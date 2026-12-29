@@ -15,7 +15,7 @@ there beside its code as data (`xmip-core-node`'s `unit::Declaration`);
 declarations without linking a unit. This crate links the code, hands each
 unit the technologies it chooses among — the contract technologies to
 Validate, the path languages to Promote and Demote, `rpgp` to Encryption
-and Signature, `xrust` to Stylesheet for XSLT 1.0 — and opens
+and Signature, `xslt` and `xrust` to Stylesheet — and opens
 them; a test holds that every declared unit is opened here and nothing else.
 
 | Capability | Units |

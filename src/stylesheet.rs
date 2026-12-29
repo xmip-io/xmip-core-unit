@@ -1,5 +1,6 @@
 //! Stylesheet: `xmip-core-transform`'s XSLT unit over the engines this
-//! module links, `xrust` for XSLT 1.0: an engine is a technology of the trait,
+//! module links, `xmip`, Xmip's own, for XSLT 1.0 to 3.0 and `xrust` for 1.0: an
+//! engine is a technology of the trait,
 //! admitted only where it reaches no network (`test/Offline.Test.ps1`); a
 //! step chooses by `engine`, and one naming an engine not linked is refused,
 //! in words, when it is opened.
@@ -12,7 +13,7 @@ use transform::stylesheet::{DECLARATION, StylesheetEngine};
 use crate::Values;
 
 /// The engines linked.
-const ENGINES: &[&dyn StylesheetEngine] = &[&xrust::Xrust];
+const ENGINES: &[&dyn StylesheetEngine] = &[&xslt::Xslt, &xrust::Xrust];
 
 /// Stylesheet, as the standard module declares it.
 pub const UNIT: Unit<dyn Transform> = Unit::new(DECLARATION, open);
@@ -33,16 +34,23 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_step_applies_an_xslt_1_0_map_by_the_engine_linked() {
+    fn a_step_applies_an_xslt_1_0_map_by_the_engine_it_names() {
+        for engine in ["xrust", "xmip"] {
+            applies(engine);
+        }
+    }
+
+    fn applies(engine: &str) {
         let folder = file::temporary::Folder::new("unit-stylesheet");
         let place = folder.join("invoice.xsl");
         let map = "<xsl:stylesheet version='1.0' \
                    xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>\
+                   <xsl:output omit-xml-declaration='yes'/>\
                    <xsl:template match='/'><Invoice><xsl:value-of select='Order/Id'/></Invoice>\
                    </xsl:template></xsl:stylesheet>";
         std::fs::write(&place, map).expect("the map is written");
         let place = place.to_str().expect("a Unicode path");
-        let step = [given("engine", "xrust"), given("stylesheet", place)];
+        let step = [given("engine", engine), given("stylesheet", place)];
         let unit = UNIT.open(Stage::Send, &step).expect("the engine is linked");
         let stream = stream::Stream::new(StreamId::new(1), Vec::new(), None);
         let section = MessageSection {

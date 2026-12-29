@@ -23,6 +23,7 @@ process = { workspace = true }
 rpgp = { workspace = true }
 # The XSLT engine Stylesheet applies a map by.
 xrust = { workspace = true }
+xslt = { workspace = true }
 # The contract technologies Validate holds a Stream to, by its format.
 asyncapi = { workspace = true }
 avro = { workspace = true }

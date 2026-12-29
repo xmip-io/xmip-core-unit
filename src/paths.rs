@@ -189,10 +189,7 @@ mod tests {
         let unbound = PROMOTE_UNIT
             .open(Stage::Receive, &settings)
             .expect_err("refused");
-        assert!(
-            unbound.contains("uses the prefix o, which the path's namespaces do not bind"),
-            "{unbound}"
-        );
+        assert!(unbound.contains("prefix 'o' is not declared"), "{unbound}");
         settings.push((
             "namespaces".to_string(),
             Given::Table(vec![given("o", "urn:example:order")]),
