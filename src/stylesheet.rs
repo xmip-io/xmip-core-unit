@@ -53,12 +53,7 @@ mod tests {
         let step = [given("engine", engine), given("stylesheet", place)];
         let unit = UNIT.open(Stage::Send, &step).expect("the engine is linked");
         let stream = stream::XmipStream::new(XmipStreamId::new(1), Vec::new(), None);
-        let section = XmipMessageSection {
-            section_id: SectionId::new(2),
-            name: None,
-            stream,
-            contract: None,
-        };
+        let section = XmipMessageSection::new(SectionId::new(2), None, stream, None);
         let message = XmipMessage::received(
             XmipMessageId::new(3),
             vec![section],
