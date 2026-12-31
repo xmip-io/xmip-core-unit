@@ -3,15 +3,15 @@
 
 use contract::export::check_implications;
 use contract::fixture::stream;
-use stream::Stream;
-use xcore::StreamId;
+use stream::XmipStream;
+use xcore::XmipStreamId;
 
 fn check(name: &str, media: &str, good: &str, invalid: &[&str]) {
     let bad: Vec<_> = invalid.iter().map(|text| stream(text)).collect();
     judge(name, media, &stream(good), &bad);
 }
 
-fn judge(name: &str, media: &str, good: &Stream, invalid: &[Stream]) {
+fn judge(name: &str, media: &str, good: &XmipStream, invalid: &[XmipStream]) {
     let factory = super::FACTORIES
         .iter()
         .find(|f| f.technology() == name)
@@ -35,8 +35,8 @@ fn judge(name: &str, media: &str, good: &Stream, invalid: &[Stream]) {
     check_implications(contract, name, media);
 }
 
-fn binary(bytes: &[u8]) -> Stream {
-    Stream::new(StreamId::new(1), bytes.to_vec(), None)
+fn binary(bytes: &[u8]) -> XmipStream {
+    XmipStream::new(XmipStreamId::new(1), bytes.to_vec(), None)
 }
 
 #[test]

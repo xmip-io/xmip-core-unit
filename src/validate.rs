@@ -75,7 +75,7 @@ mod verification;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use stream::Stream;
+    use stream::XmipStream;
 
     #[test]
     fn a_format_no_technology_here_has_is_refused_naming_those_it_has() {
@@ -98,8 +98,9 @@ mod tests {
     #[test]
     fn a_format_alone_holds_well_formedness() {
         let xml = opened(&[("format", "xml-schema")]).expect("opens");
-        let stream =
-            |text: &str| Stream::new(xcore::StreamId::new(1), text.as_bytes().to_vec(), None);
+        let stream = |text: &str| {
+            XmipStream::new(xcore::XmipStreamId::new(1), text.as_bytes().to_vec(), None)
+        };
         assert!(xml.validate(&stream("<a><b/></a>")).expect("judged").valid);
         assert!(!xml.validate(&stream("<a><b></a>")).expect("judged").valid);
         let json = opened(&[("format", "json-schema")]).expect("opens");

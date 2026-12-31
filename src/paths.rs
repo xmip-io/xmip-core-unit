@@ -117,9 +117,9 @@ mod tests {
     use super::*;
     use context::Context;
     use path::{Content, Rewriting};
-    use stream::Stream;
+    use stream::XmipStream;
     use xcore::settings::{Given, given};
-    use xcore::{ScalarValue, StreamId};
+    use xcore::{ScalarValue, XmipStreamId};
 
     fn promoted(language: &str, expression: &str, content: &str) -> ScalarValue {
         let unit = PROMOTE_UNIT
@@ -132,7 +132,7 @@ mod tests {
                 ],
             )
             .expect("opens");
-        let stream = Stream::new(StreamId::new(1), content.as_bytes().to_vec(), None);
+        let stream = XmipStream::new(XmipStreamId::new(1), content.as_bytes().to_vec(), None);
         unit.promote(&Content::of(&stream), Context::new())
             .expect("promotes")
             .get("Value")
@@ -196,8 +196,8 @@ mod tests {
             Given::Table(vec![given("o", "urn:example:order")]),
         ));
         let unit = PROMOTE_UNIT.open(Stage::Receive, &settings).expect("opens");
-        let stream = Stream::new(
-            StreamId::new(1),
+        let stream = XmipStream::new(
+            XmipStreamId::new(1),
             br#"<ord:Order xmlns:ord="urn:example:order"><ord:Id>A-1</ord:Id></ord:Order>"#
                 .to_vec(),
             None,
@@ -229,7 +229,7 @@ mod tests {
                 ],
             )
             .expect("opens");
-        let stream = Stream::new(StreamId::new(1), Vec::new(), None);
+        let stream = XmipStream::new(XmipStreamId::new(1), Vec::new(), None);
         let context = Context::new().with_value("http.x-channel", ScalarValue::Text("web".into()));
         let promoted = unit
             .promote(&Content::of(&stream), context)
@@ -255,12 +255,12 @@ mod tests {
                 ],
             )
             .expect("opens");
-        let source = Stream::new(
-            StreamId::new(1),
+        let source = XmipStream::new(
+            XmipStreamId::new(1),
             b"<Order><Status>open</Status></Order>".to_vec(),
             None,
         );
-        let mut rewriting = Rewriting::of(&source, StreamId::new(2));
+        let mut rewriting = Rewriting::of(&source, XmipStreamId::new(2));
         let context = Context::new().with_value("Status", ScalarValue::Text("closed".into()));
         demote::apply_to_structure(&context, &mut rewriting, std::slice::from_ref(&*unit))
             .expect("writes");

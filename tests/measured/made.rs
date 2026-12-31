@@ -10,8 +10,8 @@
 use std::io::{self, Read, Write};
 use std::sync::Arc;
 
-use stream::{Content, Stream};
-use xcore::StreamId;
+use stream::{Content, XmipStream};
+use xcore::XmipStreamId;
 
 /// How a Stream of records is written: what opens it, each record by its
 /// number, what stands between two, and what closes it.
@@ -115,12 +115,12 @@ impl Read for Reading {
 }
 
 /// `count` records of `shape`, kept as a Stream made as it is read.
-pub(crate) fn kept(shape: Shape, count: u64) -> Stream {
+pub(crate) fn kept(shape: Shape, count: u64) -> XmipStream {
     let made = Made { shape, count };
     let mut reader = made
         .reader()
         .expect("records made in memory should be read");
     let length = io::copy(&mut reader, &mut io::sink()).expect("every record should be made");
     drop(reader);
-    Stream::kept(StreamId::new(1), length, None, Arc::new(made))
+    XmipStream::kept(XmipStreamId::new(1), length, None, Arc::new(made))
 }

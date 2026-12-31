@@ -27,9 +27,9 @@ fn open(stage: Stage, values: &Values) -> Result<Box<dyn Transform>, String> {
 
 #[cfg(test)]
 mod tests {
-    use message::{Message, MessageSection, MessageTreatment};
+    use message::{XmipMessage, XmipMessageSection, XmipMessageTreatment};
     use xcore::settings::given;
-    use xcore::{MessageId, SectionId, StreamId};
+    use xcore::{SectionId, XmipMessageId, XmipStreamId};
 
     use super::*;
 
@@ -52,18 +52,18 @@ mod tests {
         let place = place.to_str().expect("a Unicode path");
         let step = [given("engine", engine), given("stylesheet", place)];
         let unit = UNIT.open(Stage::Send, &step).expect("the engine is linked");
-        let stream = stream::Stream::new(StreamId::new(1), Vec::new(), None);
-        let section = MessageSection {
+        let stream = stream::XmipStream::new(XmipStreamId::new(1), Vec::new(), None);
+        let section = XmipMessageSection {
             section_id: SectionId::new(2),
             name: None,
             stream,
             contract: None,
         };
-        let message = Message::received(
-            MessageId::new(3),
+        let message = XmipMessage::received(
+            XmipMessageId::new(3),
             vec![section],
             context::Context::new(),
-            MessageTreatment::BUSINESS,
+            XmipMessageTreatment::BUSINESS,
         );
         let mut out = Vec::new();
         unit.transform(&message, &mut &b"<Order><Id>A-1</Id></Order>"[..], &mut out)
