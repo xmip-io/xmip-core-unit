@@ -12,7 +12,10 @@ use prepare::protection::ProtectionEngine;
 use crate::Values;
 
 /// The engines linked.
-const ENGINES: &[&dyn ProtectionEngine] = &[&rpgp::Rpgp];
+const ENGINES: &[&dyn ProtectionEngine] = &[
+    #[cfg(feature = "prepare-rpgp")]
+    &rpgp::Rpgp,
+];
 
 /// Encryption, as the standard module declares it.
 pub const ENCRYPTION: Unit<dyn Prepare> = Unit::new(ENCRYPTION_UNIT, encryption);

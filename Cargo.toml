@@ -6,6 +6,77 @@ license.workspace = true
 repository = "https://github.com/xmip-io/xmip-core-unit"
 description = "The standard units: Xmip's own module of compiled units at receive, process and send, its manifest written from their declarations."
 
+[features]
+# A technology a unit chooses among, each by its repository's name less
+# `xmip-core-`: a site names the ones its node carries, and the rest are not
+# compiled (problem 740). The module whole is every one of them.
+default = [
+    "contract-asyncapi",
+    "contract-avro",
+    "contract-csv",
+    "contract-edi-edifact",
+    "contract-edi-x12",
+    "contract-fhir",
+    "contract-fixed-width",
+    "contract-graphql-schema",
+    "contract-hl7-v2",
+    "contract-json-schema",
+    "contract-openapi",
+    "contract-protobuf",
+    "contract-regex",
+    "contract-schematron",
+    "contract-sql",
+    "contract-toml",
+    "contract-toon",
+    "contract-wsdl",
+    "contract-xml-schema",
+    "contract-yaml",
+    "path-xpath",
+    "path-jsonpath",
+    "path-dot",
+    "path-json-pointer",
+    "path-index",
+    "path-edi",
+    "path-hl7-v2",
+    "path-regex",
+    "path-fhirpath",
+    "prepare-rpgp",
+    "transform-xrust",
+    "transform-xslt",
+]
+contract-asyncapi = ["dep:asyncapi"]
+contract-avro = ["dep:avro"]
+contract-csv = ["dep:csv"]
+contract-edi-edifact = ["dep:edifact"]
+contract-edi-x12 = ["dep:x12"]
+contract-fhir = ["dep:fhir"]
+contract-fixed-width = ["dep:fixed_width"]
+contract-graphql-schema = ["dep:graphql_schema"]
+contract-hl7-v2 = ["dep:hl7_v2"]
+contract-json-schema = ["dep:json_schema"]
+contract-openapi = ["dep:openapi"]
+contract-protobuf = ["dep:protobuf"]
+contract-regex = ["dep:regex"]
+contract-schematron = ["dep:schematron"]
+contract-sql = ["dep:contract_sql"]
+contract-toml = ["dep:toml"]
+contract-toon = ["dep:toon"]
+contract-wsdl = ["dep:wsdl"]
+contract-xml-schema = ["dep:xml_schema"]
+contract-yaml = ["dep:yaml"]
+path-xpath = ["dep:xpath"]
+path-jsonpath = ["dep:jsonpath"]
+path-dot = ["dep:dot"]
+path-json-pointer = ["dep:json_pointer"]
+path-index = ["dep:index"]
+path-edi = ["dep:edi"]
+path-hl7-v2 = ["dep:hl7_v2_path"]
+path-regex = ["dep:regex_path"]
+path-fhirpath = ["dep:fhirpath"]
+prepare-rpgp = ["dep:rpgp"]
+transform-xrust = ["dep:xrust"]
+transform-xslt = ["dep:xslt"]
+
 [dependencies]
 # The media types' and header fields' names, each written once.
 codec = { workspace = true }
@@ -22,41 +93,41 @@ promote = { workspace = true }
 demote = { workspace = true }
 process = { workspace = true }
 # The OpenPGP engines Encryption and Signature choose among.
-rpgp = { workspace = true }
+rpgp = { workspace = true, optional = true }
 # The XSLT engine Stylesheet applies a map by.
-xrust = { workspace = true }
-xslt = { workspace = true }
+xrust = { workspace = true, optional = true }
+xslt = { workspace = true, optional = true }
 # The contract technologies Validate holds a Stream to, by its format.
-asyncapi = { workspace = true }
-avro = { workspace = true }
-csv = { workspace = true }
-edifact = { workspace = true }
-x12 = { workspace = true }
-fhir = { workspace = true }
-fixed_width = { workspace = true }
-graphql_schema = { workspace = true }
-hl7_v2 = { workspace = true }
-json_schema = { workspace = true }
-openapi = { workspace = true }
-protobuf = { workspace = true }
-regex = { workspace = true }
-schematron = { workspace = true }
-contract_sql = { workspace = true }
-toml = { workspace = true }
-toon = { workspace = true }
-wsdl = { workspace = true }
-xml_schema = { workspace = true }
-yaml = { workspace = true }
+asyncapi = { workspace = true, optional = true }
+avro = { workspace = true, optional = true }
+csv = { workspace = true, optional = true }
+edifact = { workspace = true, optional = true }
+x12 = { workspace = true, optional = true }
+fhir = { workspace = true, optional = true }
+fixed_width = { workspace = true, optional = true }
+graphql_schema = { workspace = true, optional = true }
+hl7_v2 = { workspace = true, optional = true }
+json_schema = { workspace = true, optional = true }
+openapi = { workspace = true, optional = true }
+protobuf = { workspace = true, optional = true }
+regex = { workspace = true, optional = true }
+schematron = { workspace = true, optional = true }
+contract_sql = { workspace = true, optional = true }
+toml = { workspace = true, optional = true }
+toon = { workspace = true, optional = true }
+wsdl = { workspace = true, optional = true }
+xml_schema = { workspace = true, optional = true }
+yaml = { workspace = true, optional = true }
 # The path languages Promote and Demote read and write through.
-xpath = { workspace = true }
-jsonpath = { workspace = true }
-dot = { workspace = true }
-json_pointer = { workspace = true }
-index = { workspace = true }
-edi = { workspace = true }
-hl7_v2_path = { workspace = true }
-regex_path = { workspace = true }
-fhirpath = { workspace = true }
+xpath = { workspace = true, optional = true }
+jsonpath = { workspace = true, optional = true }
+dot = { workspace = true, optional = true }
+json_pointer = { workspace = true, optional = true }
+index = { workspace = true, optional = true }
+edi = { workspace = true, optional = true }
+hl7_v2_path = { workspace = true, optional = true }
+regex_path = { workspace = true, optional = true }
+fhirpath = { workspace = true, optional = true }
 
 # The module's timing program (doc/governance/rust-style.md section 5c): a
 # plain cargo test leaves it out, and the landing runs it after every other

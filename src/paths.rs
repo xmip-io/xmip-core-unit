@@ -14,7 +14,7 @@ use std::sync::LazyLock;
 use demote::{Demotion, DemotionTarget, PayloadDemotion};
 use node::Stage;
 use node::unit::Unit;
-use path::{Namespaces, Path, PathEngine};
+use path::{Namespaces, Path, PathEngine, PathLanguage};
 use promote::Promotion;
 
 use crate::Values;
@@ -22,34 +22,36 @@ use crate::Values;
 use demote::declaration::DEMOTE;
 use promote::declaration::{CONTEXT, PROMOTE};
 
-/// The path languages linked, by the word a step's `language` names.
-pub const LANGUAGES: &[&str] = &[
-    "xpath",
-    "jsonpath",
-    "dot",
-    "json-pointer",
-    "index",
-    "edi",
-    "hl7-v2",
-    "regex",
-    "fhirpath",
-];
+/// Every path language this build links, each by its feature: the one list of
+/// them, for Promote and Demote here and for a Xmip Subscription's filter,
+/// whose source `xmip-service` makes over them.
+#[must_use]
+pub fn languages() -> Vec<Box<dyn PathLanguage>> {
+    vec![
+        #[cfg(feature = "path-xpath")]
+        Box::new(xpath::XPathLanguage),
+        #[cfg(feature = "path-jsonpath")]
+        Box::new(jsonpath::JsonPathLanguage),
+        #[cfg(feature = "path-dot")]
+        Box::new(dot::DotLanguage),
+        #[cfg(feature = "path-json-pointer")]
+        Box::new(json_pointer::JsonPointerLanguage),
+        #[cfg(feature = "path-index")]
+        Box::new(index::IndexLanguage::default()),
+        #[cfg(feature = "path-edi")]
+        Box::new(edi::EdiLanguage),
+        #[cfg(feature = "path-hl7-v2")]
+        Box::new(hl7_v2_path::Hl7v2Language),
+        #[cfg(feature = "path-regex")]
+        Box::new(regex_path::RegexLanguage),
+        #[cfg(feature = "path-fhirpath")]
+        Box::new(fhirpath::FhirPathLanguage),
+    ]
+}
 
 /// The one engine, built the first time a step compiles a path.
 fn engine() -> &'static PathEngine {
-    static ENGINE: LazyLock<PathEngine> = LazyLock::new(|| {
-        PathEngine::new(vec![
-            Box::new(xpath::XPathLanguage),
-            Box::new(jsonpath::JsonPathLanguage),
-            Box::new(dot::DotLanguage),
-            Box::new(json_pointer::JsonPointerLanguage),
-            Box::new(index::IndexLanguage::default()),
-            Box::new(edi::EdiLanguage),
-            Box::new(hl7_v2_path::Hl7v2Language),
-            Box::new(regex_path::RegexLanguage),
-            Box::new(fhirpath::FhirPathLanguage),
-        ])
-    });
+    static ENGINE: LazyLock<PathEngine> = LazyLock::new(|| PathEngine::new(languages()));
     &ENGINE
 }
 
@@ -73,10 +75,11 @@ fn configured(values: &Values) -> Path {
 
 fn compiled(unit: &str, path: &Path) -> Result<path::CompiledPath, String> {
     let language = path.language.as_str();
-    if !LANGUAGES.contains(&language) {
+    let linked = languages();
+    if linked.iter().all(|one| one.language() != language) {
         return Err(format!(
             "{unit}: no path language is called '{language}'; this node has {}",
-            LANGUAGES.join(", ")
+            xcore::listed(linked.iter().map(|one| one.language()))
         ));
     }
     engine()

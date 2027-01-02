@@ -18,28 +18,48 @@ use crate::Values;
 
 use contract::validate::{DECLARATION, VALIDATE as NAME};
 
-/// Every contract technology linked into the standard module, by the word
-/// a step's `format` names it with.
+/// Every contract technology this build links into the standard module, each
+/// by its feature, by the word a step's `format` names it with.
 pub const FACTORIES: &[&dyn ContractFactory] = &[
+    #[cfg(feature = "contract-asyncapi")]
     &asyncapi::AsyncApiFactory,
+    #[cfg(feature = "contract-avro")]
     &avro::AvroFactory,
+    #[cfg(feature = "contract-csv")]
     &csv::CsvFactory,
+    #[cfg(feature = "contract-edi-edifact")]
     &edifact::EdifactFactory,
+    #[cfg(feature = "contract-edi-x12")]
     &x12::X12Factory,
+    #[cfg(feature = "contract-fhir")]
     &fhir::FhirFactory,
+    #[cfg(feature = "contract-fixed-width")]
     &fixed_width::FixedWidthFactory,
+    #[cfg(feature = "contract-graphql-schema")]
     &graphql_schema::GraphqlSchemaFactory,
+    #[cfg(feature = "contract-hl7-v2")]
     &hl7_v2::Hl7v2Factory,
+    #[cfg(feature = "contract-json-schema")]
     &json_schema::JsonSchemaFactory,
+    #[cfg(feature = "contract-openapi")]
     &openapi::OpenApiFactory,
+    #[cfg(feature = "contract-protobuf")]
     &protobuf::ProtobufFactory,
+    #[cfg(feature = "contract-regex")]
     &regex::RegexContractFactory,
+    #[cfg(feature = "contract-schematron")]
     &schematron::SchematronFactory,
+    #[cfg(feature = "contract-sql")]
     &contract_sql::SqlFactory,
+    #[cfg(feature = "contract-toml")]
     &toml::TomlFactory,
+    #[cfg(feature = "contract-toon")]
     &toon::ToonFactory,
+    #[cfg(feature = "contract-wsdl")]
     &wsdl::WsdlFactory,
+    #[cfg(feature = "contract-xml-schema")]
     &xml_schema::XmlSchemaFactory,
+    #[cfg(feature = "contract-yaml")]
     &yaml::YamlFactory,
 ];
 
@@ -52,13 +72,10 @@ fn open(_: Stage, values: &Values) -> Result<Box<dyn Contract>, String> {
         .iter()
         .find(|factory| factory.technology() == format)
         .ok_or_else(|| {
-            let linked: Vec<&str> = FACTORIES
-                .iter()
-                .map(|factory| factory.technology())
-                .collect();
+            let linked = FACTORIES.iter().map(|factory| factory.technology());
             format!(
                 "{NAME}: no contract technology is called '{format}'; this node has {}",
-                linked.join(", ")
+                xcore::listed(linked)
             )
         })?;
     let settings = values

@@ -18,6 +18,13 @@ Validate, the path languages to Promote and Demote, `rpgp` to Encryption
 and Signature, `xslt` and `xrust` to Stylesheet — and opens
 them; a test holds that every declared unit is opened here and nothing else.
 
+**A node carries what its site names.** Each contract, each path language,
+`rpgp`, `xslt` and `xrust` is a feature of this crate, `contract-xml-schema`,
+`path-xpath`, `prepare-rpgp`, `transform-xslt` and so on, and of the root
+crate, which a site turns on by naming the technology. By default this crate
+links them all. A step naming one the build left out is refused as the node
+starts, by name and with those it has (ADR-0015, amendment 2027-01-02).
+
 | Capability | Units |
 | --- | --- |
 | prepare | Compression, CharacterEncoding, TransferEncoding, TextNormalization, Encryption, Signature (`xmip-core-prepare`) |

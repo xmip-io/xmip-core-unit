@@ -13,7 +13,12 @@ use transform::stylesheet::{DECLARATION, StylesheetEngine};
 use crate::Values;
 
 /// The engines linked.
-const ENGINES: &[&dyn StylesheetEngine] = &[&xslt::Xslt, &xrust::Xrust];
+const ENGINES: &[&dyn StylesheetEngine] = &[
+    #[cfg(feature = "transform-xslt")]
+    &xslt::Xslt,
+    #[cfg(feature = "transform-xrust")]
+    &xrust::Xrust,
+];
 
 /// Stylesheet, as the standard module declares it.
 pub const UNIT: Unit<dyn Transform> = Unit::new(DECLARATION, open);
